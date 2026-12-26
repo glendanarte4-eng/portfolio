@@ -9,7 +9,7 @@ const DESIGNS=[
  {t:"School Activities Poster",c:"Poster",img:[D+"poster.jpg"],tags:["Poster","Typography","Illustration"],d:"A poster for school activities with the message Be active, be better, be you. Four icons stand for learn, create, compete and serve, with bold silhouettes and orange splashes."}
 ];
 const CISCO=[["AI Fundamentals with IBM SkillsBuild","29 Dec 2025"],["Computer Hardware Basics","28 Dec 2025"],["Create Digital Content, Communicate and Collaborate Online","31 Dec 2025"],["Creating Compelling Reports","31 Dec 2025"],["Digital Awareness","29 Dec 2025"],["English for IT 1","31 Dec 2025"],["English for IT 2","31 Dec 2025"],["IT Customer Support Basics","29 Dec 2025"],["Operating Systems Basics","28 Dec 2025"],["Operating Systems Support","28 Dec 2025"],["Using Computer and Mobile Devices","31 Dec 2025"]].map(([t,d],i)=>[t,d,"Offered by the DICT-ITU DTC Initiative through the Cisco Networking Academy program.",i,["DICT-ITU DTC","Cisco Networking Academy"]]);
-const COURSERA=[["Analysis for Business Systems","28 Sep 2026","An online course authorized by the University of Minnesota and offered through Coursera.",11,["Coursera","University of Minnesota"]],["Foundations of Digital Marketing and E-commerce","28 Sep 2026","An online course authorized by Google and offered through Coursera.",12,["Coursera","Google"]],["Data Warehousing and Integration Part 1","28 Sep 2026","An online course authorized by Northeastern University and offered through Coursera.",13,["Coursera","Northeastern University"]]];
+const COURSERA=[["TCP/IP, Routing, and Wireless Networking","26 Dec 2026","An online course authorized by Packt and offered through Coursera.",14,["Coursera","Packt"]],["Advanced Networking Services and Routing","15 Dec 2026","An online course authorized by Packt and offered through Coursera.",15,["Coursera","Packt"]],["Networking Basics and TCP/IP Fundamentals","14 Dec 2026","An online course authorized by Packt and offered through Coursera.",16,["Coursera","Packt"]],["Analysis for Business Systems","28 Sep 2026","An online course authorized by the University of Minnesota and offered through Coursera.",11,["Coursera","University of Minnesota"]],["Foundations of Digital Marketing and E-commerce","28 Sep 2026","An online course authorized by Google and offered through Coursera.",12,["Coursera","Google"]],["Data Warehousing and Integration Part 1","28 Sep 2026","An online course authorized by Northeastern University and offered through Coursera.",13,["Coursera","Northeastern University"]]];
 const CERTS=[...COURSERA,...CISCO].map(([t,d,o,i,tags])=>({t,c:"Certificate",sub:"Completed "+d,img:["assets/certs/"+i+".jpg"],tags,d:o,s:d}));
 /* ============================== */
 
@@ -25,8 +25,14 @@ $("#cgrid").innerHTML=CERTS.map((c,i)=>`<button class="glass cert tilt rv" type=
 
 /* filter */
 $("#filters").addEventListener("click",e=>{const b=e.target.closest(".f");if(!b)return;
- $$(".f").forEach(x=>x.classList.toggle("on",x===b));
+ $$("#filters .f").forEach(x=>x.classList.toggle("on",x===b));
  $$(".dz").forEach(x=>x.classList.toggle("hide",b.dataset.c!=="All"&&x.dataset.c!==b.dataset.c))});
+
+/* certificate filter by provider */
+$("#cfilters").innerHTML=[["All",""],["Cisco Networking Academy","Cisco Networking Academy"],["Coursera","Coursera"]].map(([n,k],i)=>`<button type="button" class="f${i?"":" on"}" data-k="${k}" aria-pressed="${!i}">${n} (${CERTS.filter(c=>!k||c.tags.includes(k)).length})</button>`).join("");
+$("#cfilters").addEventListener("click",e=>{const b=e.target.closest(".f");if(!b)return;
+ $$("#cfilters .f").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});
+ $$(".cert").forEach(x=>x.hidden=!!b.dataset.k&&!CERTS[x.dataset.i].tags.includes(b.dataset.k))});
 
 /* modal (designs + certificates) */
 const md=$("#md");let list=[],cur=0;
@@ -35,7 +41,7 @@ function show(i){cur=(i+list.length)%list.length;const it=list[cur];
  $("#ms").textContent=it.sub||it.c;$("#mh").textContent=it.t;$("#mp").textContent=it.d;
  $("#mg").innerHTML=it.tags.map(t=>`<span>${t}</span>`).join("");md.querySelector(".md").scrollTop=0}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-l]");
- if(b){list=b.dataset.l==="d"?DESIGNS:CERTS;show(+b.dataset.i);md.showModal();return}
+ if(b){list=b.dataset.l==="d"?DESIGNS:$$(".cert").filter(x=>!x.hidden).map(x=>CERTS[x.dataset.i]);show(b.dataset.l==="d"?+b.dataset.i:list.indexOf(CERTS[b.dataset.i]));md.showModal();return}
  if(e.target===md)md.close()});
 $("#x").onclick=()=>md.close();$("#pv").onclick=()=>show(cur-1);$("#nx").onclick=()=>show(cur+1);
 addEventListener("keydown",e=>{if(!md.open)return;if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
